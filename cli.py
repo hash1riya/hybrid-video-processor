@@ -5,7 +5,7 @@ from pathlib import Path
 from config import AppConfig
 
 def parse_args() -> AppConfig:
-    """Parses command line arguments and return AppConfig"""
+    """Command line arguments parser that returns AppConfig"""
     parser = argparse.ArgumentParser("Video processor pipeline")
 
     parser.add_argument(
@@ -63,12 +63,15 @@ def parse_args() -> AppConfig:
     destination_path = Path(args.destination)
     destination_path.parent.mkdir(parents=True, exist_ok=True)
     log_path = Path(args.log)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
 
     return AppConfig(
-        source_path=source_path,
-        destination_path=destination_path,
-        log_path=log_path,
-        filters=args.filters,
-        buffer_size=args.buffer_size,
-        workers=args.workers
+        STUDENT_NAME="DANIIL DROK",
+        STUDENT_ID=47646,
+        SOURCE_PATH=source_path,
+        DESTINATION_PATH=destination_path,
+        LOG_PATH=log_path,
+        FILTERS=args.filters,
+        BUFFER_SIZE=args.buffer_size,
+        WORKERS=args.workers
     )
