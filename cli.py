@@ -17,7 +17,7 @@ def parse_args() -> AppConfig:
     parser.add_argument(
         "-d", "--destination",
         type=str,
-        default="./output",
+        default="./output.mp4",
         help="Destination path"
     )
     parser.add_argument(
@@ -57,16 +57,18 @@ def parse_args() -> AppConfig:
 
     if not source_path.exists():
         raise ValueError("Source path does not exist")
+    elif source_path.is_dir():
+        raise ValueError("Source path is a directory")
 
     destination_path = Path(args.destination)
+    destination_path.parent.mkdir(parents=True, exist_ok=True)
     log_path = Path(args.log)
 
     return AppConfig(
-        source_path,
-        destination_path,
-        log_path,
-        args.filters,
-        args.buffer_size,
-        args.workers
+        source_path=source_path,
+        destination_path=destination_path,
+        log_path=log_path,
+        filters=args.filters,
+        buffer_size=args.buffer_size,
+        workers=args.workers
     )
-
