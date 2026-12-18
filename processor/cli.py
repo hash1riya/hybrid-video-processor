@@ -2,7 +2,7 @@ import argparse
 from os import cpu_count
 from pathlib import Path
 
-from config import AppConfig
+from processor.models import AppConfig
 
 def parse_args() -> AppConfig:
     """Command line arguments parser that returns AppConfig"""
@@ -17,13 +17,13 @@ def parse_args() -> AppConfig:
     parser.add_argument(
         "-d", "--destination",
         type=str,
-        default="./output.mp4",
+        default="./data/output.mp4",
         help="Destination path"
     )
     parser.add_argument(
         "-l", "--log",
         type=str,
-        default="./logs.txt",
+        default="./data/logs.txt",
         help="Log file path"
     )
     parser.add_argument(

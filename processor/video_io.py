@@ -3,7 +3,7 @@ from pathlib import Path
 import av
 import numpy as np
 
-from VideoMetadata import VideoMetadata
+from processor.models import VideoMetadata
 
 class VideoDecoder:
     """Video decoder class for metadata and frames extraction"""

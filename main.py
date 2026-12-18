@@ -1,9 +1,8 @@
 import sys
 import logging
 
-import cli
-import logger
-from video_io import VideoDecoder, VideoEncoder
+from processor import logger, cli
+from processor.video_io import VideoDecoder, VideoEncoder
 
 if __name__ == "__main__":
     try:
