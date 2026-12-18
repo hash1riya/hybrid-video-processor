@@ -26,15 +26,16 @@ class VideoDecoder:
         return self
 
     def __iter__(self):
-        for frame in self.container.decode(video=0):
+        for pos, frame in enumerate(self.container.decode(video=0)):
             frame = frame.to_ndarray(format="rgb24")
-            yield frame
+            yield pos, frame
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.container.close()
 
 class VideoEncoder:
     """Video encoder class for muxing video"""
+
     def __init__(self, out: Path, meta: VideoMetadata):
         self.out = out
         self.meta = meta

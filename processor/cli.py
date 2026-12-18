@@ -3,6 +3,7 @@ from os import cpu_count
 from pathlib import Path
 
 from processor.models import AppConfig
+from filters import FILTER_REGISTRY
 
 def parse_args() -> AppConfig:
     """Command line arguments parser that returns AppConfig"""
@@ -17,13 +18,13 @@ def parse_args() -> AppConfig:
     parser.add_argument(
         "-d", "--destination",
         type=str,
-        default="./data/output.mp4",
+        default="./data/output/output.mp4",
         help="Destination path"
     )
     parser.add_argument(
         "-l", "--log",
         type=str,
-        default="./data/logs.txt",
+        default="./data/logs/logs.txt",
         help="Log file path"
     )
     parser.add_argument(
@@ -52,6 +53,9 @@ def parse_args() -> AppConfig:
         raise ValueError("Number of worker processes is incorrect")
     elif args.buffer_size < 1:
         raise ValueError("Buffer size is incorrect")
+    for f in args.filters:
+        if f not in FILTER_REGISTRY.keys():
+            raise ValueError(f"{f} is not a valid filter")
 
     source_path = Path(args.source)
 

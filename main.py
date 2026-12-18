@@ -1,12 +1,14 @@
 import sys
 import logging
 
+from filters import apply_filter_chain, init_filters
 from processor import logger, cli
 from processor.video_io import VideoDecoder, VideoEncoder
 
 if __name__ == "__main__":
     try:
         config = cli.parse_args()
+        filters = init_filters(config.FILTERS)
 
         logger.setup_logger(config.LOG_PATH)
         log = logging.getLogger(__name__)
@@ -30,8 +32,10 @@ if __name__ == "__main__":
                 f"\n"
             )
             with VideoEncoder(config.DESTINATION_PATH, decoder.meta) as encoder:
-                for frame in decoder:
+                for pos, frame in decoder:
+                    frame = apply_filter_chain(filters, frame, pos)
                     encoder.write_frame(frame)
+
     except ValueError | Exception as e:
         print(e)
         sys.exit(1)
