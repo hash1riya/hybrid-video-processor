@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 
 
@@ -14,15 +15,13 @@ class AppConfig:
     BUFFER_SIZE: int
     WORKERS: int
 
-from av import AVRational
-
 @dataclass(frozen=True)
 class VideoMetadata:
     """Class for storing video metadata"""
     WIDTH: int
     HEIGHT: int
-    AVG_RATE: AVRational | None
-    DURATION: int | None
+    AVG_RATE: Fraction | None
+    DURATION: float | None
     FRAME_COUNT: int
 
     @property
