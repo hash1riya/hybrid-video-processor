@@ -2,6 +2,7 @@ import numpy as np
 
 from filters.base import BaseFilter
 
+
 class Grayscale(BaseFilter):
     LUMA_WEIGHTS = np.array([0.2989, 0.5870, 0.1140], dtype=np.float32)
 

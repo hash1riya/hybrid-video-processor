@@ -2,6 +2,7 @@ import logging
 import sys
 from pathlib import Path
 
+
 def setup_logger(log_path: Path):
     """Logger setup"""
     logging.basicConfig(
@@ -13,7 +14,3 @@ def setup_logger(log_path: Path):
             logging.StreamHandler(sys.stdout),
         ]
     )
-
-def logmsg(msg: str):
-    log = logging.getLogger(__name__)
-    log.info(msg)

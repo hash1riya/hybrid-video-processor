@@ -5,6 +5,7 @@ from pathlib import Path
 from processor.models import AppConfig
 from filters import FILTER_REGISTRY
 
+
 def parse_args() -> AppConfig:
     """Command line arguments parser that returns AppConfig"""
 

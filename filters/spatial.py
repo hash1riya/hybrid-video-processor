@@ -1,9 +1,8 @@
-from abc import ABC
-
 import numpy as np
 from numpy.lib._stride_tricks_impl import sliding_window_view
 
 from filters.base import BaseFilter
+
 
 def _convolve(frame: np.ndarray, kernel: np.ndarray) -> np.ndarray:
     """Reusable 2D convolution for both 2D (H, W) and 3D (H, W, 3) float32 arrays."""

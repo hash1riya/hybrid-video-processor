@@ -5,6 +5,7 @@ import numpy as np
 
 from processor.models import VideoMetadata
 
+
 class VideoDecoder:
     """Video decoder class for metadata and frames extraction"""
 
@@ -26,9 +27,9 @@ class VideoDecoder:
         return self
 
     def __iter__(self):
-        for pos, frame in enumerate(self.container.decode(video=0)):
+        for frame in self.container.decode(video=0):
             frame = frame.to_ndarray(format="rgb24")
-            yield pos, frame
+            yield frame
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.container.close()
