@@ -1,6 +1,7 @@
 from abc import ABC
 
 import numpy as np
+from numpy.lib._stride_tricks_impl import sliding_window_view
 
 from filters.base import BaseFilter
 
@@ -103,3 +104,20 @@ class Sobel(BaseConvolutionFilter):
         gx = self._convolve(gray, self.GX)
         gy = self._convolve(gray, self.GY)
         return np.hypot(gx, gy)
+
+class Median(BaseFilter):
+    def __init__(self, size: int = 3):
+        if size < 3 or size % 2 == 0:
+            raise ValueError("size must be odd an >= 3")
+        self.size = size
+
+    def _transform(self, frame: np.ndarray) -> np.ndarray:
+        pad = self.size // 2
+        output = np.empty_like(frame, dtype=np.float32)
+
+        for c in range(frame.shape[2]):
+            padded = np.pad(frame[..., c], ((pad, pad), (pad, pad)), mode="edge")
+            windows = sliding_window_view(padded, (self.size, self.size))
+            output[..., c] = np.median(windows, axis=(-2, -1))
+
+        return output
