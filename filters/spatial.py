@@ -5,40 +5,42 @@ from numpy.lib._stride_tricks_impl import sliding_window_view
 
 from filters.base import BaseFilter
 
-class BaseConvolutionFilter(BaseFilter, ABC):
+def _convolve(frame: np.ndarray, kernel: np.ndarray) -> np.ndarray:
+    """Reusable 2D convolution for both 2D (H, W) and 3D (H, W, 3) float32 arrays."""
+    kernel_h, kernel_w = kernel.shape
+    pad_h, pad_w = kernel_h // 2, kernel_w // 2
 
-    def _convolve(self, frame: np.ndarray, kernel: np.ndarray) -> np.ndarray:
-        kernel_h, kernel_w = kernel.shape
-        pad_h, pad_w = kernel_h // 2, kernel_w // 2
+    if frame.ndim == 2:
+        pad_width = ((pad_h, pad_h), (pad_w, pad_w))
+    else:
+        pad_width = ((pad_h, pad_h), (pad_w, pad_w), (0, 0))
 
-        if frame.ndim == 2:
-            pad_width = ((pad_h, pad_h), (pad_w, pad_w))
-        else:
-            pad_width = ((pad_h, pad_h), (pad_w, pad_w), (0, 0))
+    padded = np.pad(frame, pad_width, mode="edge")
+    flipped = kernel[::-1, ::-1].astype(np.float32)
 
-        padded = np.pad(frame, pad_width, mode="edge")
-        flipped = kernel[::-1, ::-1].astype(np.float32)
+    h, w = frame.shape[:2]
+    output = np.zeros_like(frame, np.float32)
 
-        h, w = frame.shape[:2]
-        output = np.zeros_like(frame, np.float32)
+    for ky in range(kernel_h):
+        for kx in range(kernel_w):
+            weight = flipped[ky, kx]
+            if weight != 0.0:
+                output += padded[ky: ky + h, kx: kx + w] * weight
 
-        for ky in range(kernel_h):
-            for kx in range(kernel_w):
-                weight = flipped[ky, kx]
-                if weight != 0.0:
-                    output += padded[ky: ky + h, kx: kx + w] * weight
+    return output
 
-        return output
+class KernelFilter(BaseFilter):
+    """Generic single-kernel filter class with @classmethod factory presets"""
 
-class KernelFilter(BaseConvolutionFilter):
     def __init__(self, kernel: np.ndarray):
         self._kernel = kernel.astype(np.float32)
 
     def _transform(self, frame: np.ndarray) -> np.ndarray:
-        return self._convolve(frame, self._kernel)
+        return _convolve(frame, self._kernel)
 
     @classmethod
     def sharpen(cls) -> KernelFilter:
+        """Sharpen kernel"""
         kernel = np.array([
             [ 0, -1,  0],
             [-1,  5, -1],
@@ -48,6 +50,7 @@ class KernelFilter(BaseConvolutionFilter):
 
     @classmethod
     def box_blur(cls, size: int = 3) -> KernelFilter:
+        """Box blur kernel"""
         if size < 3 or size % 2 == 0:
             raise ValueError("size must be odd an >= 3")
 
@@ -55,6 +58,7 @@ class KernelFilter(BaseConvolutionFilter):
 
     @classmethod
     def emboss(cls) -> KernelFilter:
+        """Emboss kernel"""
         kernel = np.array([
             [-2, -1, 0],
             [-1,  1, 1],
@@ -62,7 +66,9 @@ class KernelFilter(BaseConvolutionFilter):
         ])
         return cls(kernel)
 
-class Gaussian(BaseConvolutionFilter):
+class Gaussian(BaseFilter):
+    """Gaussian blur with separable kernel, runs 2 sequential 1D convolution passes"""
+
     def __init__(self, size: int = 5, sigma: float = 1.0):
         if size < 3 or size % 2 == 0:
             raise ValueError("size must be od and >= 3")
@@ -72,13 +78,14 @@ class Gaussian(BaseConvolutionFilter):
         self.size = size
         self.sigma = sigma
 
+        # Build the 1D bell curve once at startup, then use it as (k, 1) and (1, k)
         kernel = self._build_1d_kernel()
         self.kernel_v = kernel.reshape(size, 1)
         self.kernel_h = kernel.reshape(1, size)
 
     def _transform(self, frame: np.ndarray) -> np.ndarray:
-        intermediate = self._convolve(frame, self.kernel_h)
-        return self._convolve(intermediate, self.kernel_v)
+        intermediate = _convolve(frame, self.kernel_h)
+        return _convolve(intermediate, self.kernel_v)
 
     def _build_1d_kernel(self) -> np.ndarray:
         radius = self.size // 2
@@ -86,7 +93,9 @@ class Gaussian(BaseConvolutionFilter):
         kernel = np.exp(-(x ** 2) / (2.0 * (self.sigma ** 2)))
         return (kernel / kernel.sum()).astype(np.float32)
 
-class Sobel(BaseConvolutionFilter):
+class Sobel(BaseFilter):
+    """Sobel edge-detection filter, runs several times (Gx, Gy), combines"""
+
     LUMA_WEIGHTS = np.array([0.299, 0.587, 0.114], dtype=np.float32)
     GX = np.array([
         [-1, 0, 1],
@@ -101,11 +110,13 @@ class Sobel(BaseConvolutionFilter):
 
     def _transform(self, frame: np.ndarray) -> np.ndarray:
         gray = np.dot(frame[..., :3], self.LUMA_WEIGHTS)
-        gx = self._convolve(gray, self.GX)
-        gy = self._convolve(gray, self.GY)
+        gx = _convolve(gray, self.GX)
+        gy = _convolve(gray, self.GY)
         return np.hypot(gx, gy)
 
 class Median(BaseFilter):
+    """Median filter: replaces target pixel with its neighbors median"""
+
     def __init__(self, size: int = 3):
         if size < 3 or size % 2 == 0:
             raise ValueError("size must be odd an >= 3")

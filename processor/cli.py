@@ -7,6 +7,7 @@ from filters import FILTER_REGISTRY
 
 def parse_args() -> AppConfig:
     """Command line arguments parser that returns AppConfig"""
+
     parser = argparse.ArgumentParser("Video processor pipeline")
 
     parser.add_argument(
