@@ -29,7 +29,7 @@ def _convolve(frame: np.ndarray, kernel: np.ndarray) -> np.ndarray:
     return output
 
 class KernelFilter(BaseFilter):
-    """Generic single-kernel filter class with @classmethod factory presets"""
+    """Generic single-kernel filter class with @classmethod factory presets."""
 
     def __init__(self, kernel: np.ndarray):
         self._kernel = kernel.astype(np.float32)
@@ -66,7 +66,7 @@ class KernelFilter(BaseFilter):
         return cls(kernel)
 
 class Gaussian(BaseFilter):
-    """Gaussian blur with separable kernel, runs 2 sequential 1D convolution passes"""
+    """Gaussian blur with separable kernel, runs 2 sequential 1D convolution passes."""
 
     def __init__(self, size: int = 5, sigma: float = 1.0):
         if size < 3 or size % 2 == 0:
@@ -93,7 +93,7 @@ class Gaussian(BaseFilter):
         return (kernel / kernel.sum()).astype(np.float32)
 
 class Sobel(BaseFilter):
-    """Sobel edge-detection filter, runs several times (Gx, Gy), combines"""
+    """Sobel edge-detection filter, runs several times (Gx, Gy), combines."""
 
     LUMA_WEIGHTS = np.array([0.299, 0.587, 0.114], dtype=np.float32)
     GX = np.array([
@@ -114,7 +114,7 @@ class Sobel(BaseFilter):
         return np.hypot(gx, gy)
 
 class Median(BaseFilter):
-    """Median filter: replaces target pixel with its neighbors median"""
+    """Median filter: replaces target pixel with its neighbors median."""
 
     def __init__(self, size: int = 3):
         if size < 3 or size % 2 == 0:

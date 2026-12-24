@@ -1,3 +1,4 @@
+from fractions import Fraction
 from pathlib import Path
 
 import av
@@ -7,7 +8,7 @@ from processor.models import VideoMetadata
 
 
 class VideoDecoder:
-    """Video decoder class for metadata and frames extraction"""
+    """Video decoder class for metadata and frames extraction."""
 
     def __init__(self, src: Path):
         self.src = src
@@ -20,7 +21,7 @@ class VideoDecoder:
         self.meta = VideoMetadata(
             WIDTH=in_stream.width,
             HEIGHT=in_stream.height,
-            AVG_RATE=in_stream.average_rate,
+            AVG_RATE=float(in_stream.average_rate),
             DURATION=in_stream.duration,
             FRAME_COUNT=in_stream.frames
         )
@@ -35,7 +36,7 @@ class VideoDecoder:
         self.container.close()
 
 class VideoEncoder:
-    """Video encoder class for muxing video"""
+    """Video encoder class for muxing video."""
 
     def __init__(self, out: Path, meta: VideoMetadata):
         self.out = out

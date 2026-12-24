@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 def setup_logger(log_path: Path):
-    """Logger setup"""
+    """Logger setup."""
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s | %(name)s | %(levelname)s | %(message)s",

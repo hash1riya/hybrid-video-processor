@@ -5,7 +5,7 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class AppConfig:
-    """App configuration class"""
+    """App configuration class."""
     STUDENT_NAME: str
     STUDENT_ID: int
     SOURCE_PATH: Path
@@ -17,10 +17,10 @@ class AppConfig:
 
 @dataclass(frozen=True)
 class VideoMetadata:
-    """Class for storing video metadata"""
+    """Class for storing video metadata."""
     WIDTH: int
     HEIGHT: int
-    AVG_RATE: Fraction | None
+    AVG_RATE: Fraction | float | None
     DURATION: float | None
     FRAME_COUNT: int
 
@@ -30,6 +30,7 @@ class VideoMetadata:
 
 @dataclass(frozen=True)
 class PipelineStats:
+    """Class for tracking and storing pipeline statistics."""
     frames_processed: int
     elapsed_seconds: float
 

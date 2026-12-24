@@ -21,11 +21,11 @@ FILTER_REGISTRY: dict[str, Callable[[], BaseFilter]] = {
 }
 
 def build_filters(names: list[str]) -> list[BaseFilter]:
-    """Instantiate a list of filters passed from program arguments"""
+    """Instantiate a list of filters passed from program arguments."""
     return [FILTER_REGISTRY[name]() for name in names]
 
 def apply_filter_chain(filters: list[BaseFilter], frame: np.ndarray) -> np.ndarray:
-    """Apply filters to a frame and return the filtered image"""
+    """Apply filters to a frame and return the filtered image."""
     for f in filters:
         frame = f.apply(frame)
     return frame
