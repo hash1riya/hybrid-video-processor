@@ -1,0 +1,105 @@
+from abc import ABC
+
+import numpy as np
+
+from filters.base import BaseFilter
+
+class BaseConvolutionFilter(BaseFilter, ABC):
+
+    def _convolve(self, frame: np.ndarray, kernel: np.ndarray) -> np.ndarray:
+        kernel_h, kernel_w = kernel.shape
+        pad_h, pad_w = kernel_h // 2, kernel_w // 2
+
+        if frame.ndim == 2:
+            pad_width = ((pad_h, pad_h), (pad_w, pad_w))
+        else:
+            pad_width = ((pad_h, pad_h), (pad_w, pad_w), (0, 0))
+
+        padded = np.pad(frame, pad_width, mode="edge")
+        flipped = kernel[::-1, ::-1].astype(np.float32)
+
+        h, w = frame.shape[:2]
+        output = np.zeros_like(frame, np.float32)
+
+        for ky in range(kernel_h):
+            for kx in range(kernel_w):
+                weight = flipped[ky, kx]
+                if weight != 0.0:
+                    output += padded[ky: ky + h, kx: kx + w] * weight
+
+        return output
+
+class KernelFilter(BaseConvolutionFilter):
+    def __init__(self, kernel: np.ndarray):
+        self._kernel = kernel.astype(np.float32)
+
+    def _transform(self, frame: np.ndarray) -> np.ndarray:
+        return self._convolve(frame, self._kernel)
+
+    @classmethod
+    def sharpen(cls) -> KernelFilter:
+        kernel = np.array([
+            [ 0, -1,  0],
+            [-1,  5, -1],
+            [ 0, -1,  0]
+        ])
+        return cls(kernel)
+
+    @classmethod
+    def box_blur(cls, size: int = 3) -> KernelFilter:
+        if size < 3 or size % 2 == 0:
+            raise ValueError("size must be odd an >= 3")
+
+        return cls(np.ones((size, size), dtype=np.float32) / (size * size))
+
+    @classmethod
+    def emboss(cls) -> KernelFilter:
+        kernel = np.array([
+            [-2, -1, 0],
+            [-1,  1, 1],
+            [ 0,  1, 2],
+        ])
+        return cls(kernel)
+
+class Gaussian(BaseConvolutionFilter):
+    def __init__(self, size: int = 5, sigma: float = 1.0):
+        if size < 3 or size % 2 == 0:
+            raise ValueError("size must be od and >= 3")
+        if sigma <= 0:
+            raise ValueError("sigma must be >= 0")
+
+        self.size = size
+        self.sigma = sigma
+
+        kernel = self._build_1d_kernel()
+        self.kernel_v = kernel.reshape(size, 1)
+        self.kernel_h = kernel.reshape(1, size)
+
+    def _transform(self, frame: np.ndarray) -> np.ndarray:
+        intermediate = self._convolve(frame, self.kernel_h)
+        return self._convolve(intermediate, self.kernel_v)
+
+    def _build_1d_kernel(self) -> np.ndarray:
+        radius = self.size // 2
+        x = np.arange(-radius, radius + 1, dtype=np.float32)
+        kernel = np.exp(-(x ** 2) / (2.0 * (self.sigma ** 2)))
+        return (kernel / kernel.sum()).astype(np.float32)
+
+class Sobel(BaseConvolutionFilter):
+    LUMA_WEIGHTS = np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    GX = np.array([
+        [-1, 0, 1],
+        [-2, 0, 2],
+        [-1, 0, 1]
+    ], dtype=np.float32)
+    GY = np.array([
+        [-1, -2, -1],
+        [ 0,  0,  0],
+        [ 1,  2,  1]
+    ], dtype=np.float32)
+
+    def _transform(self, frame: np.ndarray) -> np.ndarray:
+        gray = np.dot(frame[..., :3], self.LUMA_WEIGHTS)
+        gx = self._convolve(gray, self.GX)
+        gy = self._convolve(gray, self.GY)
+        return np.hypot(gx, gy)

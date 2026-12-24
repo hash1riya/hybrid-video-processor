@@ -13,3 +13,7 @@ def setup_logger(log_path: Path):
             logging.StreamHandler(sys.stdout),
         ]
     )
+
+def logmsg(msg: str):
+    log = logging.getLogger(__name__)
+    log.info(msg)
